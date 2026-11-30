@@ -1,0 +1,91 @@
+#include <stdio.h>
+#include <stdlib.h>
+struct Account {
+    int accNo;
+    char name[30];
+    float balance;
+};
+void deposit(struct Account *a) {
+    float amount;
+    printf("Enter amount: ");
+    scanf("%f", &amount);
+    a->balance += amount;
+    printf("Deposit successful!\n");
+}
+void withdraw(struct Account *a) {
+    float amount;
+    printf("Enter amount: ");
+    scanf("%f", &amount);
+    if (amount <= a->balance) {
+        a->balance -= amount;
+        printf("Withdrawal successful!\n");
+    } else {
+        printf("Insufficient balance!\n");
+    }
+}
+void interest(struct Account *a) {
+    float rate, time;
+    printf("Enter rate and time: ");
+    scanf("%f %f", &rate, &time);
+    printf("Simple Interest: %.2f\n",
+           (a->balance * rate * time) / 100);
+}
+int main() {
+    struct Account *a;
+    int n, choice, i;
+    printf("Enter number of accounts: ");
+    scanf("%d", &n);
+    a = (struct Account *)malloc(n * sizeof(struct Account));
+    if (a == NULL) {
+        printf("Memory allocation failed!");
+        return 1;
+    }
+    for (i = 0; i < n; i++) {
+        printf("\nEnter account number: ");
+        scanf("%d", &a[i].accNo);
+        printf("Enter name: ");
+        scanf("%s", a[i].name);
+        printf("Enter initial balance: ");
+        scanf("%f", &a[i].balance);
+    }
+    do {
+        printf("\n--- BANK MENU ---\n");
+        printf("1. Deposit\n");
+        printf("2. Withdraw\n");
+        printf("3. Check Balance\n");
+        printf("4. Simple Interest\n");
+        printf("5. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+        if (choice >= 1 && choice <= 4) {
+            int acc, found = 0;
+            printf("Enter account number: ");
+            scanf("%d", &acc);
+            for (i = 0; i < n; i++) {
+                if (a[i].accNo == acc) {
+                    found = 1;
+                    switch (choice) {
+                        case 1:
+                            deposit(&a[i]);
+                            break;
+                        case 2:
+                            withdraw(&a[i]);
+                            break;
+                        case 3:
+                            printf("Balance: %.2f\n", a[i].balance);
+                            break;
+                        case 4:
+                            interest(&a[i]);
+                            break;
+                    }
+                    break;
+                }
+            }
+            if (!found)
+                printf("Account not found!\n");
+        }
+    } while (choice != 5);
+    free(a);
+    printf("Thank you for using our bank!");
+    return 0;
+}
